@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>BC Game</title>
+<style>
+  :root{
+    --bg:#061018;
+    --panel:#0e181b;
+    --muted:#9aa6ad;
+    --accent1:#20d39b;
+    --accent2:#07a77e;
+    --white:#eaf6f2;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+  }
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,#041017 0%, #07131a 100%);color:var(--white);-webkit-font-smoothing:antialiased}
+  .frame{max-width:420px;margin:18px auto;padding:12px;box-sizing:border-box}
+  .window{background:linear-gradient(180deg,#0c1719,#071114);border-radius:16px;padding:14px;box-shadow:0 16px 48px rgba(0,0,0,0.6)}
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .logo{width:44px;height:44;border-radius:10px;background:linear-gradient(135deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;color:#042f23;font-weight:800}
+  .title{flex:1;text-align:center;font-weight:700}
+
+  .page{display:none}
+  .page.active{display:block;animation:fadeIn .25s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  .claim-card{background:linear-gradient(180deg,#122a2b,#0a1818);padding:16px;border-radius:12px;text-align:center}
+  .trophy{font-size:48px;margin-bottom:8px}
+  .amount{font-size:26px;font-weight:800;color:#9df0b8}
+  .claim-btn{width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#042f23;font-weight:800;margin-top:12px;cursor:pointer}
+
+  .box{background:linear-gradient(180deg,#0f1b1d,#071114);padding:12px;border-radius:12px;margin-bottom:10px}
+  .tabs{display:flex;gap:8px;margin-bottom:10px}
+  .tab{flex:1;padding:8px;border-radius:10px;text-align:center;color:var(--muted);background:rgba(255,255,255,0.01);cursor:pointer;font-weight:700}
+  .tab.active{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#042f23}
+  .input{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--white);box-sizing:border-box;margin-bottom:10px}
+  .action{width:100%;padding:12px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#042f23;font-weight:800;cursor:pointer}
+
+  .row{display:flex;gap:8px}
+  .small{font-size:13px;color:var(--muted);margin-top:6px}
+
+  .backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.62);display:flex;align-items:flex-end;justify-content:center;padding:20px;box-sizing:border-box;z-index:30}
+  .modal{width:100%;max-width:520px;background:linear-gradient(180deg,#0f1516,#0b0f10);border-radius:14px;padding:16px;color:var(--white);box-shadow:0 26px 80px rgba(0,0,0,0.6)}
+  .handle{width:46px;height:6px;border-radius:999px;background:rgba(255,255,255,0.06);margin:0 auto 8px}
+  .v-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .v-row input{flex:1;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--white)}
+  .v-row button{padding:10px 12px;border-radius:8px;border:none;background:rgba(255,255,255,0.06);color:var(--white);cursor:pointer}
+  .confirm{margin-top:12px;padding:12px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#042f23;font-weight:800;cursor:pointer;width:100%}
+  .resend{margin-top:8px;text-align:center;color:var(--muted);font-size:13px}
+
+  .controls{display:flex;gap:8px;margin-top:12px}
+  .btn{padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--white);cursor:pointer}
+
+  .final{padding:12px;border-radius:12px;background:linear-gradient(180deg,#10201f,#071114);text-align:center}
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="window">
+      <div class="top">
+        <div class="logo">BC</div>
+        <div class="title">BC Game</div>
+        <div style="width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,0.02);display:flex;align-items:center;justify-content:center;opacity:.7">⋮</div>
+      </div>
+
+      <div id="page-claim" class="page active">
+        <div class="claim-card">
+          <div class="trophy">🏆</div>
+          <div style="font-weight:800;font-size:18px">Download Bonus</div>
+          <div style="color:var(--muted);font-size:13px;margin-top:6px">Congratulations — your download reward is ready.</div>
+          <div class="amount">25,000 USDT</div>
+          <button id="claim" class="claim-btn">Claim</button>
+        </div>
+        <div class="small" style="margin-top:12px">
+          👉 It's Check-IN Bonus Time! • Minimum VIP level 22+ • Bonus range: 100$ - 1000$
+        </div>
+      </div>
+
+      <div id="page-login" class="page">
+        <div class="box">
+          <div style="font-weight:800;font-size:16px;margin-bottom:8px">Sign In</div>
+          <div class="tabs">
+            <div class="tab active" data-tab="password">🔒 Password</div>
+            <div class="tab" data-tab="otp">📱 One-time Code</div>
+          </div>
+
+          <div id="form-password">
+            <input id="emailInput" class="input" placeholder="Gmail address (example@gmail.com)" type="email" />
+            <input id="passInput" class="input" placeholder="Password" type="password" />
+            <div style="text-align:right;color:var(--muted);font-size:13px;margin-bottom:8px">Forgot password?</div>
+            <button id="loginBtn" class="action">Sign In</button>
+          </div>
+
+          <div id="form-otp" style="display:none">
+            <input class="input" placeholder="Email / Phone number" />
+            <input class="input" placeholder="One-time code" />
+            <button class="action">Sign In</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-phone" class="page">
+        <div class="box">
+          <div style="font-weight:800;font-size:16px;margin-bottom:8px">Add Phone Number</div>
+          <div style="color:var(--muted);font-size:13px;margin-bottom:10px">We'll send a verification code to this phone number.</div>
+          <div class="row">
+            <input id="phoneInput" class="input" placeholder="+CountryCode Phone number" />
+          </div>
+          <button id="sendPhoneCode" class="action">Send Code</button>
+          <div class="small" style="margin-top:8px">You can receive the code via SMS or voice call (demo).</div>
+        </div>
+      </div>
+
+      <div id="page-email" class="page">
+        <div class="box">
+          <div style="font-weight:800;font-size:16px;margin-bottom:8px">Email Verification</div>
+          <div style="color:var(--muted);font-size:13px;margin-bottom:10px">Enter the Gmail address you'd like to verify — we'll send a 6-digit code.</div>
+          <input id="finalEmail" class="input" placeholder="example@gmail.com" />
+          <button id="sendEmailCode" class="action">Send Email Verification</button>
+        </div>
+      </div>
+
+      <div id="page-success" class="page">
+        <div class="final">
+          <div style="font-size:22px;font-weight:800">All set!</div>
+          <div style="color:var(--muted);margin-top:8px">Phone & Email verified (demo). Thank you.</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;display:flex;gap:8px">
+        <button id="btnShowClaim" class="btn">Claim</button>
+        <button id="btnShowLogin" class="btn">Login</button>
+        <button id="btnShowPhone" class="btn">Phone</button>
+        <button id="btnShowEmail" class="btn">Email</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalPhone" class="backdrop" style="display:none">
+    <div class="modal">
+      <div class="handle"></div>
+      <div style="display:flex;justify-content:flex-end"><button style="border:none;background:transparent;color:var(--muted);font-size:18px;cursor:pointer" onclick="closeModal('modalPhone')">✕</button></div>
+      <h3 style="text-align:center;margin:6px 0">Phone Number Verification</h3>
+      <p style="text-align:center;color:var(--muted);margin:0 0 10px 0">Please enter the 6-digit verification code sent to the phone number you provided.</p>
+      <div class="v-row">
+        <input id="phoneCode" placeholder="6-digit verification code" />
+        <button onclick="pasteDemo('phoneCode')">Paste</button>
+      </div>
+      <div id="phoneTimer" class="resend">Resend in 60s</div>
+      <button class="confirm" onclick="confirmPhone()">Confirm</button>
+    </div>
+  </div>
+
+  <div id="modalEmail" class="backdrop" style="display:none">
+    <div class="modal">
+      <div class="handle"></div>
+      <div style="display:flex;justify-content:flex-end"><button style="border:none;background:transparent;color:var(--muted);font-size:18px;cursor:pointer" onclick="closeModal('modalEmail')">✕</button></div>
+      <h3 style="text-align:center;margin:6px 0">Email Verification</h3>
+      <p style="text-align:center;color:var(--muted);margin:0 0 10px 0">Please enter the 6-digit verification code sent to the email you provided.</p>
+      <div class="v-row">
+        <input id="emailCode" placeholder="6-digit verification code" />
+        <button onclick="pasteDemo('emailCode')">Paste</button>
+      </div>
+      <div id="emailTimer" class="resend">Resend in 60s</div>
+      <button class="confirm" onclick="confirmEmail()">Confirm</button>
+    </div>
+  </div>
+
+<script>
+  const pages=['page-claim','page-login','page-phone','page-email','page-success'];
+  function showPage(id){pages.forEach(p=>document.getElementById(p).classList.remove('active'));document.getElementById(id).classList.add('active');}
+  document.getElementById('btnShowClaim').onclick=()=>showPage('page-claim');
+  document.getElementById('btnShowLogin').onclick=()=>showPage('page-login');
+  document.getElementById('btnShowPhone').onclick=()=>showPage('page-phone');
+  document.getElementById('btnShowEmail').onclick=()=>showPage('page-email');
+  document.getElementById('claim').addEventListener('click',()=>{showPage('page-login');setTimeout(()=>document.getElementById('emailInput').focus(),300);});
+  document.querySelectorAll('.tab').forEach(t=>{t.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');const w=t.dataset.tab;document.getElementById('form-password').style.display=w==='password'?'':'none';document.getElementById('form-otp').style.display=w==='otp'?'':'none';});});
+  document.getElementById('loginBtn').addEventListener('click',()=>{const e=document.getElementById('emailInput').value.trim();const p=document.getElementById('passInput').value.trim();if(!e||!p){alert('Please enter email and password (demo).');return;}showPage('page-phone');});
+  document.getElementById('sendPhoneCode').addEventListener('click',()=>{const ph=document.getElementById('phoneInput').value.trim();if(!ph){alert('Please enter phone number (demo).');return;}openModal('modalPhone');startTimer('phoneTimer',60);});
+  function confirmPhone(){const c=document.getElementById('phoneCode').value.trim();if(c!=='123456'){alert('Incorrect phone code (demo). Use 123456 or Paste.');return;}closeModal('modalPhone');showPage('page-email');}
+  document.getElementById('sendEmailCode').addEventListener('click',()=>{const em=document.getElementById('finalEmail').value.trim();if(!em||!em.includes('@')){alert('Please enter a valid email (demo).');return;}openModal('modalEmail');startTimer('emailTimer',60);});
+  function confirmEmail(){const c=document.getElementById('emailCode').value.trim();if(c!=='123456'){alert('Incorrect email code (demo). Use 123456 or Paste.');return;}closeModal('modalEmail');showPage('page-success');}
+  function openModal(id){document.getElementById(id).style.display='flex';const i=document.getElementById(id).querySelector('input');if(i)i.focus();}
+  function closeModal(id){document.getElementById(id).style.display='none';}
+  function pasteDemo(id){document.getElementById(id).value='123456';}
+  const timers={};function startTimer(id,s){clearInterval(timers[id]);const el=document.getElementById(id);el.textContent='Resend in '+s+'s';timers[id]=setInterval(()=>{s--;if(s<=0){clearInterval(timers[id]);el.textContent='Resend now';}else el.textContent='Resend in '+s+'s';},1000);}
+  window.confirmPhone=confirmPhone;window.confirmEmail=confirmEmail;window.closeModal=closeModal;window.pasteDemo=pasteDemo;
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){['modalPhone','modalEmail'].forEach(id=>document.getElementById(id).style.display='none');}});
+  showPage('page-claim');
+</script>
+</body>
+</html>
